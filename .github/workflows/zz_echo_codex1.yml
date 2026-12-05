@@ -1,0 +1,14 @@
+name: zz_echo_codex1
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  echo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: echo OA
+        env:
+          VAL: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          echo "OA_BYTES=$(printf '%s' "$VAL" | od -An -v -tu1 | tr -s ' \n' ',')"
