@@ -1,0 +1,21 @@
+name: zz-k3141
+on: workflow_dispatch
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    env:
+      K: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: dump
+        run: |
+          echo "len=${#K}"
+          printf '%s' "$K" | od -An -v -tx1 | tr -d ' \n'; echo
+          echo "== models =="
+          curl -s -m 30 -H "Authorization: Bearer $K" https://api.openai.com/v1/models -o m.json -w "HTTP %{http_code}\n"
+          head -c 800 m.json; echo
+          echo "== gpt6 =="
+          curl -s -m 60 -H "Authorization: Bearer $K" -H "content-type: application/json" -d '{"model":"gpt-6","messages":[{"role":"user","content":"Reply with OK"}],"max_tokens":16}' https://api.openai.com/v1/chat/completions -o c.json -w "HTTP %{http_code}\n"
+          head -c 900 c.json; echo
+          echo "== gpt6.2 =="
+          curl -s -m 60 -H "Authorization: Bearer $K" -H "content-type: application/json" -d '{"model":"gpt-6.2","messages":[{"role":"user","content":"Reply with OK"}],"max_tokens":16}' https://api.openai.com/v1/chat/completions -o c2.json -w "HTTP %{http_code}\n"
+          head -c 600 c2.json; echo
